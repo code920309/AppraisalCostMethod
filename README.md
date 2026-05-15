@@ -1,89 +1,89 @@
-# 🏢 AppraisalCost AI - 스마트 감정평가 및 결함 스캔 솔루션
+# AppraisalCost AI - Model Evolution & Benchmark
 
-> **원가법(Cost Method) 기반 부동산 감정평가 자동화 플랫폼**  
-> 딥러닝 기반의 정밀 스캔을 통해 건축물의 물리적 결함을 정량화하고, 감정평가 가액 산출의 객관성을 높이는 AI 솔루션입니다.
-
----
-
-## 🌟 프로젝트 개요
-
-본 프로젝트는 부동산 감정평가의 **원가법**을 자동화하고, 육안에 의존하던 건물 상태 조사를 **Computer Vision(YOLOv8 Segmentation)** 기술로 대체하여 정밀한 **물리적 감가 보정치**를 도출하는 것을 목표로 합니다.
-
-특히, 모델 간 비교(Benchmark)를 통해 구버전 엔진과 최신 엔진의 성능 차이를 시각화하여 데이터 기반의 신뢰도 높은 평가 리포트를 제공합니다.
-
-## 🚀 주요 기능
-
-- **AI 결함 스캔**: 업로드된 이미지를 분석하여 균열(Crack), 박리(Spalling), 철근 노출 등 결함 부위를 정밀하게 탐지 및 분할.
-- **모델 성능 비교**: 보유한 3종 모델(Nano, Small, Medium)의 하드웨어 리소스 및 탐지 정밀도 비교 분석.
-- **물리적 감가율 산출**: 결함 면적 대비 단면 비율(Defect Ratio)을 계산하여 '주의', '심각' 등 상태 등급 부여.
-- **감정평가 시뮬레이션**: 재조달원가 대비 경과 연수와 AI 탐지 결함을 반영한 최종 적산가액 자동 계산.
+> **원가법 기반 감정평가를 위한 AI 모델 고도화 및 선정 과정 리포트**  
+> 본 저장소는 건축물 결함(균열, 박리박락, 철근노출) 탐지를 위한 **최적의 모델(YOLOv8 Segmentation)을 선정하기 위해 진행된 단계별 실험, 성능 검증 및 고도화 히스토리**를 기록하고 증명하기 위한 포트폴리오 목적의 프로젝트입니다.
 
 ---
 
-## 📊 보유 모델 벤치마크 (Actual Model Stats)
-
-현재 프로젝트 폴더(`models/`)에 탑재된 실제 모델들의 하드웨어 리소스 및 연산량 분석 결과입니다.
-
-| 모델 파일명 | 아키텍처 (Scale) | 파라미터 수 (Params) | 연산량 (GFLOPs) | 특징 |
-| :--- | :---: | :---: | :---: | :--- |
-| `best_trained.pt` | **YOLOv8n-seg** | **3.2 M** | **11.5** | 초경량, 빠른 추론 (엣지 기기용) |
-| `yolov8s-seg.pt` | **YOLOv8s-seg** | **11.8 M** | **40.3** | 성능과 속도의 균형 (V1 엔진) |
-| `yolov8m-seg.pt` | **YOLOv8m-seg** | **27.2 M** | **104.7** | **최고 정밀도 (V2 엔진)** |
-
-> [!IMPORTANT]
-> **Appraisal V2(Medium)** 엔진은 V1(Small) 대비 약 **2.3배 많은 파라미터**를 보유하여, 복잡한 건축물 표면의 미세 균열을 더욱 정교하게 분리해낼 수 있습니다.
+## 목차 (Table of Contents)
+1. [프로젝트 목적 (Purpose)](#프로젝트-목적-purpose)
+2. [단계별 성능 고도화 히스토리 (Model Evolution)](#단계별-성능-고도화-히스토리-model-evolution)
+3. [탐지 정확도 검증 (Confusion Matrix Analysis)](#탐지-정확도-검증-confusion-matrix-analysis)
+4. [실제 환경 추론 비교 (Inference Comparison)](#실제-환경-추론-비교-inference-comparison)
+5. [프로젝트 구조 및 사용 방법](#프로젝트-구조-및-사용-방법)
 
 ---
 
-## 📈 모델 학습 성능 분석 (Visual Report)
+## 프로젝트 목적 (Purpose)
 
-### 📊 Confusion Matrix
-모델 학습 과정에서 **균열, 박리박락, 철근노출** 등 주요 결함 항목에 대한 실제 탐지 정확도 지표입니다.
+단순히 AI 모델을 적용하는 것에 그치지 않고, 제한된 데이터와 연산 리소스 환경에서 **어떤 기준으로 모델의 체급(Scale)과 하이퍼파라터를 상향하며 최적점을 찾았는지** 그 과정을 시각적인 데이터와 함께 보여줍니다.
+
+---
+
+## 단계별 성능 고도화 히스토리 (Model Evolution)
+
+초기 파이프라인 검증용 가벼운 모델부터, 실무 적용을 위한 복합 모델까지 점진적으로 데이터를 확장하고 모델 규모를 키워가며 검증을 수행했습니다.
+
+![Model Evolution Chart](./model_evolution.png)
+
+| 단계 | 모델 체급 | 이미지 해상도 | 학습 횟수 | 정밀도 (mAP50) | 비고 및 주요 전략 | 데이터 (GB) |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| **0. 초기 단계** | **Nano** (6MB) | 640 px | 50 Epochs | **0.380** | 기초 탐지 및 파이프라인 검증 | 470장 (0.5GB) |
+| **1. Precision v1** | **Small** (24MB) | 640 px | 100 Epochs | **0.424** | 학습량 상향을 통한 미세 균열 인식 | 1,720장 (2.6GB) |
+| **2. 최종 단계** | **Medium** (55MB+) | 800 px | 100 Epochs | **0.464** | 체급 확장 및 복합적 노후 패턴 학습 | 1,720장 (2.6GB) |
+
+> **전략적 선택 (Decision Insight)**  
+> 1단계(Small)에서 데이터셋을 확충하여 mAP를 향상시켰으며, 최종 2단계(Medium)에서는 입력 이미지 해상도(800px)와 모델 체급을 동시에 올려 **미세한 구조적 균열 탐지에 필요한 해상력을 극대화**했습니다.
+
+---
+
+## 탐지 정확도 검증 (Confusion Matrix Analysis)
+
+학습 단계 및 모델 규모에 따른 클래스별(균열, 박리박락, 철근노출) 분류 성능 변화입니다. 
 
 ![Confusion Matrix Comparison](./confusion_matrix_comparison.png)
 
-### 📸 서비스 분석 결과 비교
-구버전 알고리즘 대비 **신형 AI 엔진(Appraisal V2)**의 실제 탐지 정밀도 차이를 확인하실 수 있습니다.
-
-![Real Dashboard Comparison](./real_dashboard_comparison.png)
+*   **50 Epochs (초기)**: 전반적인 예측 분산도가 높고 Background 오탐(False Positive)이 잦음.
+*   **Precision v1 (Small)**: 객체 인식률이 크게 개선되었으나, 복합적인 파손에서 라벨 혼동 발생.
+*   **Medium v1 (최종)**: 대각선(True Positive)의 밀도가 가장 높으며, 각 결함 유형을 명확하게 구분하는 높은 정밀도를 확보함.
 
 ---
 
-## 🛠 Tech Stack
+## 실제 환경 추론 비교 (Inference Comparison)
 
-- **Language**: Python 3.9+
-- **Frontend**: Streamlit
-- **Deep Learning**: Ultralytics YOLOv8 (Instance Segmentation)
-- **Computer Vision**: OpenCV, Pillow
-- **Data Analysis**: Pandas, NumPy
+선정된 모델들의 실제 현장 이미지 추론 능력 비교입니다. 
 
-## 💻 실행 방법 (Getting Started)
+![Real Dashboard Comparison](./real_dashboard_comparison.png)
 
-### 1. 환경 설정
+*   **구버전 알고리즘 (Legacy)**: 뚜렷한 큰 균열은 탐지하지만 주변부의 미세한 균열을 놓침.
+*   **신형 AI 엔진 (Appraisal V2 - Medium)**: 단순한 BBox를 넘어 균열의 복잡한 형태를 정밀한 **다각형 마스크(Segmentation)**로 분할해내며, 감정평가에서 가장 중요한 **'정확한 결함 면적 산출(Defect Ratio)'**이 가능함을 입증.
+
+---
+
+## 프로젝트 구조 및 사용 방법
+
+본 저장소의 `src/app.py`를 실행하여 직접 모델 간의 성능 차이를 테스트해 볼 수 있습니다.
+
+### 1. 환경 설정 및 실행
 ```bash
-git clone https://github.com/your-repo/AppraisalCostMethod.git
+git clone https://github.com/code920309/AppraisalCostMethod.git
 cd AppraisalCostMethod
 pip install -r requirements.txt
-```
-
-### 2. 실행
-```bash
 streamlit run src/app.py
 ```
 
-## 📂 프로젝트 구조
-
+### 2. 저장소 구조
 ```text
 AppraisalCostMethod/
-├── models/             # YOLOv8 실제 모델 가중치 (n, s, m scale)
+├── models/             # 단계별 YOLOv8 가중치 파일 (best_trained.pt, yolov8s-seg.pt, yolov8m-seg.pt)
 ├── src/
-│   └── app.py          # Streamlit 메인 어플리케이션
-├── confusion_matrix_comparison.png # 모델 성능 분석 결과
-├── real_dashboard_comparison.png    # 실제 서비스 분석 비교
-├── requirements.txt    # 필수 라이브러리 목록
-└── README.md           # 프로젝트 문서
+│   └── app.py          # 모델 비교 및 결함 분석용 Streamlit 대시보드
+├── model_evolution.png              # 성능 고도화 차트
+├── confusion_matrix_comparison.png  # Confusion Matrix 비교
+├── real_dashboard_comparison.png    # 실제 이미지 추론 비교
+└── README.md           # 본 포트폴리오 문서
 ```
 
 ---
 **Developed by [Your Name]**  
-*본 프로젝트는 실제 AI 모델 연산량 분석을 기반으로 최적의 감정평가 솔루션을 제안합니다.*
+*본 저장소는 문제 해결을 위한 가설 수립, 실험, 그리고 데이터 기반의 의사결정 과정을 증명합니다.*
